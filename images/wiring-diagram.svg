@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="680" viewBox="0 0 1000 680">
+<rect width="1000" height="680" fill="#0b2340"/>
+<g stroke="#193c5c" stroke-width="1"><path d="M0 0V680"/><path d="M50 0V680"/><path d="M100 0V680"/><path d="M150 0V680"/><path d="M200 0V680"/><path d="M250 0V680"/><path d="M300 0V680"/><path d="M350 0V680"/><path d="M400 0V680"/><path d="M450 0V680"/><path d="M500 0V680"/><path d="M550 0V680"/><path d="M600 0V680"/><path d="M650 0V680"/><path d="M700 0V680"/><path d="M750 0V680"/><path d="M800 0V680"/><path d="M850 0V680"/><path d="M900 0V680"/><path d="M950 0V680"/><path d="M0 0H1000"/><path d="M0 50H1000"/><path d="M0 100H1000"/><path d="M0 150H1000"/><path d="M0 200H1000"/><path d="M0 250H1000"/><path d="M0 300H1000"/><path d="M0 350H1000"/><path d="M0 400H1000"/><path d="M0 450H1000"/><path d="M0 500H1000"/><path d="M0 550H1000"/><path d="M0 600H1000"/><path d="M0 650H1000"/></g>
+<g font-family="Arial,sans-serif" fill="#fff">
+<text x="500" y="45" text-anchor="middle" font-size="28" font-weight="bold">SERVO-BASED OBSTACLE AVOIDANCE CAR</text>
+<text x="500" y="73" text-anchor="middle" font-size="17" fill="#7dd3fc">Arduino UNO • L293D Motor Shield V1 • HC-SR04 • MG90S</text>
+<g fill="#163b5b" stroke="#38bdf8" stroke-width="2">
+<rect x="40" y="110" width="300" height="300" rx="14"/>
+<rect x="370" y="110" width="270" height="300" rx="14"/>
+<rect x="670" y="110" width="290" height="135" rx="14"/>
+<rect x="670" y="275" width="290" height="135" rx="14"/>
+<rect x="40" y="450" width="300" height="145" rx="14"/>
+<rect x="370" y="450" width="270" height="145" rx="14"/>
+<rect x="670" y="450" width="290" height="145" rx="14"/>
+</g>
+<g font-size="20" font-weight="bold" fill="#7dd3fc">
+<text x="60" y="142">1. ARDUINO + L293D SHIELD</text>
+<text x="390" y="142">2. HC-SR04 SENSOR</text>
+<text x="690" y="142">3. MG90S SERVO</text>
+<text x="690" y="307">4. MOTOR CONNECTIONS</text>
+<text x="60" y="482">5. BATTERY</text>
+<text x="390" y="482">6. SENSOR SCANNING</text>
+<text x="690" y="482">7. SAFETY</text>
+</g>
+<g font-size="18">
+<text x="60" y="180">Stack shield on UNO</text>
+<text x="60" y="215">Servo signal: SER1 / D10</text>
+<text x="60" y="250">Ultrasonic TRIG: A0</text>
+<text x="60" y="285">Ultrasonic ECHO: A1</text>
+<text x="60" y="320">Sensor VCC: 5V</text>
+<text x="60" y="355">Sensor GND: GND</text>
+<text x="60" y="390">Motor power: EXT_PWR</text>
+<text x="390" y="185">VCC  →  5V</text>
+<text x="390" y="225">GND  →  GND</text>
+<text x="390" y="265">TRIG →  A0</text>
+<text x="390" y="305">ECHO →  A1</text>
+<text x="390" y="365" font-size="15" fill="#fcd34d">Verify free analog header pins</text>
+<text x="690" y="180">Yellow → SER1 signal</text>
+<text x="690" y="205">Red → 5V</text>
+<text x="690" y="230">Brown → GND</text>
+<text x="690" y="345">M1, M2 → left motors</text>
+<text x="690" y="375">M3, M4 → right motors</text>
+<text x="60" y="520">Battery + → EXT_PWR +M</text>
+<text x="60" y="550">Battery − → EXT_PWR GND</text>
+<text x="60" y="580" font-size="14">Use separate motor supply jumper setup</text>
+<text x="390" y="520">LEFT 150°  ←  CENTER 90°</text>
+<text x="390" y="550">CENTER 90°  →  RIGHT 30°</text>
+<text x="390" y="580">Choose larger clear distance</text>
+<text x="690" y="520">Check voltage and current ratings</text>
+<text x="690" y="550">Verify SER1 pin order</text>
+<text x="690" y="580">Test wheels off the ground first</text>
+<text x="500" y="640" text-anchor="middle" font-size="15" fill="#cbd5e1">Wiring reference • Pin labels are logical connections, not physical header order • Not hardware tested</text>
+</g></g></svg>
