@@ -1,99 +1,69 @@
-# Servo-Scanning Obstacle Avoidance Car
+# Servo-Based Obstacle Avoidance Car
 
-An Arduino Uno robot car that uses an HC-SR04 ultrasonic sensor mounted on a servo motor to measure the distance in front, scan left and right when an obstacle is detected, and turn toward the side with more measured clearance.
+An Arduino UNO robot car using an L293D motor shield, HC-SR04 ultrasonic sensor and MG90S servo to detect obstacles and choose a clearer direction.
 
-## How It Works
-
-1. The servo points the ultrasonic sensor forward (90 degrees).
-2. The Arduino measures the distance to an obstacle.
-3. If the distance is greater than 20 cm, the car moves forward.
-4. If an obstacle is detected within 20 cm, the car stops and briefly reverses.
-5. The servo turns the ultrasonic sensor left (150 degrees) and takes a distance reading.
-6. The servo turns the sensor right (30 degrees) and takes another distance reading.
-7. The Arduino compares the two measurements and turns toward the side with more clearance, provided that side reports more than 20 cm.
-8. If neither direction has a valid, sufficiently clear reading, the car remains stopped.
+![L293D obstacle avoidance car wiring diagram](images/wiring-diagram.svg)
 
 ## Hardware
 
-- Arduino Uno
+- Arduino UNO
+- MH Electronics L293D Motor Driver Shield V1 (pictured in the original project)
 - HC-SR04 ultrasonic distance sensor
-- Servo motor (for example, an SG90-compatible servo)
-- Dual H-bridge motor driver with four direction inputs
-- DC motors and robot-car chassis
-- Battery supply for the motors
-- Regulated 5 V supply suitable for the servo
-- Jumper wires
+- MG90S metal gear micro servo
+- Four DC geared motors and wheels
+- Robot chassis, battery pack, sensor bracket and jumper wires
 
-## Wiring Used by the Sketch
+## Connections
 
-### Motor driver
+Stack the motor shield on the UNO. The sketch uses these logical connections:
 
-| Motor driver input | Arduino pin |
-|---|---:|
-| IN1 | D2 |
-| IN2 | D3 |
-| IN3 | D4 |
-| IN4 | D5 |
-
-The sketch assumes an **L298N-style driver module** with four separate direction inputs. ENA and ENB must be enabled (for example, by fitting the module's enable jumpers). If using a different motor-driver board or an L293D motor shield, its wiring and control library may be different; do not assume this pinout will work.
-
-### Servo motor
-
-| Servo wire | Connection |
+| Component | Connection |
 |---|---|
-| Signal | D6 |
-| VCC | Regulated 5 V supply |
-| GND | Common GND |
+| HC-SR04 VCC | 5V |
+| HC-SR04 GND | GND |
+| HC-SR04 TRIG | A0 |
+| HC-SR04 ECHO | A1 |
+| MG90S yellow signal | SER1 / D10 |
+| MG90S red | Servo 5V |
+| MG90S brown | Servo GND |
+| Left motors | M1, M2 |
+| Right motors | M3, M4 |
+| Motor battery positive | EXT_PWR +M |
+| Motor battery negative | EXT_PWR GND |
 
-### HC-SR04 ultrasonic sensor
+The motor positions are an assumed arrangement; swap motor leads if forward movement or turning is reversed. Check the actual shield's SER1 pin order and power jumper before connecting the battery. Use a motor-rated supply; do not power motors from Arduino I/O. Verify that the 5V supply can support the servo's load.
 
-| HC-SR04 pin | Arduino pin |
-|---|---|
-| VCC | 5 V |
-| GND | GND |
-| TRIG | D9 |
-| ECHO | D10 |
+## Operation
 
-**Power and wiring precautions**
+1. Point the sensor forward at 90 degrees and measure distance.
+2. Drive forward when distance exceeds 20 cm.
+3. Stop on an invalid front reading.
+4. At 20 cm or less, stop and briefly reverse.
+5. Scan left (150 degrees) and right (30 degrees), taking two readings at each angle.
+6. Turn toward the side with the greater valid clearance above 20 cm.
+7. Stop if neither side is clear; return the sensor to center and repeat.
 
-- Use a suitable separate supply for the motors; do not power DC motors directly from an Arduino I/O pin.
-- A servo can draw current spikes. Use a regulated 5 V supply with enough current capacity rather than relying on the Arduino 5 V pin.
-- Connect the grounds of the Arduino, motor-driver supply and servo supply together.
-- Check the exact motor-driver board labels and ratings before wiring.
+## Software setup
 
-## Software
+1. Install Arduino IDE.
+2. Install the Adafruit Motor Shield library (AFMotor) for the original V1 shield. Do not use the V2 library.
+3. Install the Servo library if needed.
+4. Open `Obstacle_Avoiding_Car.ino`, select Arduino UNO and the correct port.
+5. Upload and test with the wheels raised off the ground first.
 
-- Arduino IDE
-- Arduino Servo library (available through the Arduino IDE Library Manager if it is not already installed)
+The Arduino sketch uses the C++ Arduino environment and AFMotor to control the shield.
 
-Open `Obstacle_Avoiding_Car.ino`, select the correct Arduino board and port, then upload the sketch.
+## Testing and limitations
 
-## Adjustable Settings
+- This version is written for the pictured L293D shield, not an L298N module.
+- The code and wiring have not been physically tested in this update. Verify motor directions, servo angles and sensor readings before presenting them as demonstrated.
+- Fixed reverse and turn durations may need calibration.
+- If servo angles are reversed, swap the LEFT and RIGHT values.
+- Check battery voltage, motor stall current and shield ratings before use.
+- The existing repository video predates this update; it does not establish that servo scanning has been tested.
 
-The main settings are defined near the top of the sketch:
+## Files
 
-- `OBSTACLE_DISTANCE_CM`: obstacle detection threshold (default 20 cm).
-- `SERVO_CENTER`: forward-facing servo position (default 90 degrees).
-- `SERVO_LEFT`: left scan position (default 150 degrees).
-- `SERVO_RIGHT`: right scan position (default 30 degrees).
-
-Servo angles may need calibration depending on how the sensor is mounted. If left and right movement are reversed, adjust the two scan angles. If a motor turns in the opposite direction, check the motor wiring and driver input mapping.
-
-## Current Scope and Limitations
-
-- The servo scans two directions (left and right); it does not perform continuous 180-degree scanning.
-- The car selects the side with the larger valid distance measurement, provided it is above the configured obstacle threshold.
-- If neither direction has a valid and sufficiently clear reading, the car stops.
-- Turning and reverse durations are fixed delays and may need adjustment for the chassis, motor speed and battery level.
-- The sketch is written for an L298N-style four-input H-bridge arrangement. It is not directly compatible with every L293D shield.
-- Hardware behaviour, motor direction, servo orientation and sensor readings must be tested on the actual vehicle before describing the feature as verified.
-
-## Repository Files
-
-- `Obstacle_Avoiding_Car.ino` — Arduino control program.
-- `README.md` — wiring, operation and setup instructions.
-- `VID-20260526-WA0009.mp4` — existing project demonstration video (check that it shows the updated servo-scanning behaviour before presenting it as evidence).
-
-## Author
-
-Poldasu Govardhan Siddardha
+- `Obstacle_Avoiding_Car.ino` — Arduino control code
+- `images/wiring-diagram.svg` — logical wiring reference
+- `VID-20260526-WA0009.mp4` — original project video
