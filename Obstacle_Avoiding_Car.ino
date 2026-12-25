@@ -1,178 +1,89 @@
+#include <AFMotor.h>
 #include <Servo.h>
 
-// Motor-driver input pins.
-// This sketch assumes an L298N-style H-bridge with IN1-IN4 inputs.
-// ENA and ENB must be enabled (for example, with the module jumpers).
-#define IN1 2
-#define IN2 3
-#define IN3 4
-#define IN4 5
+// L293D shield V1: M1/M2 = left, M3/M4 = right.
+// Swap motor leads if a wheel rotates in the wrong direction.
+AF_DCMotor m1(1), m2(2), m3(3), m4(4);
+Servo scanner;
 
-// Servo and HC-SR04 pins
-#define SERVO_PIN 6
-#define TRIG_PIN 9
-#define ECHO_PIN 10
+const byte TRIG = A0, ECHO = A1, SERVO_PIN = 10;
+const int LIMIT_CM = 20;
+const int CENTER = 90, LEFT = 150, RIGHT = 30;
+const byte SPEED = 150;
 
-// Obstacle and servo scan settings
-const int OBSTACLE_DISTANCE_CM = 20;
-const int SERVO_CENTER = 90;
-const int SERVO_LEFT = 150;
-const int SERVO_RIGHT = 30;
-const unsigned long ECHO_TIMEOUT_US = 30000UL;
-
-Servo sensorServo;
-
-void stopCar() {
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, LOW);
+void drive(int left, int right) {
+  AF_DCMotor* motors[] = {&m1, &m2, &m3, &m4};
+  for (byte i = 0; i < 4; i++) {
+    int v = i < 2 ? left : right;
+    motors[i]->setSpeed(abs(v));
+    motors[i]->run(v > 0 ? FORWARD : v < 0 ? BACKWARD : RELEASE);
+  }
 }
 
-void moveForward() {
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-}
-
-void moveBackward() {
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-}
-
-void turnLeft() {
-  digitalWrite(IN1, LOW);
-  digitalWrite(IN2, HIGH);
-  digitalWrite(IN3, HIGH);
-  digitalWrite(IN4, LOW);
-}
-
-void turnRight() {
-  digitalWrite(IN1, HIGH);
-  digitalWrite(IN2, LOW);
-  digitalWrite(IN3, LOW);
-  digitalWrite(IN4, HIGH);
-}
-
-// Returns distance in centimetres, or -1 if no echo is received.
-int readDistanceCm() {
-  digitalWrite(TRIG_PIN, LOW);
+int distanceCm() {
+  digitalWrite(TRIG, LOW);
   delayMicroseconds(2);
-  digitalWrite(TRIG_PIN, HIGH);
+  digitalWrite(TRIG, HIGH);
   delayMicroseconds(10);
-  digitalWrite(TRIG_PIN, LOW);
-
-  unsigned long duration = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
-  if (duration == 0) {
-    return -1;
-  }
-
-  return (int)(duration * 0.0343f / 2.0f);
+  digitalWrite(TRIG, LOW);
+  unsigned long t = pulseIn(ECHO, HIGH, 30000UL);
+  if (t == 0) return -1;
+  return (int)(t / 58UL);
 }
 
-// Move the sensor, allow it to settle, then measure that direction.
-int scanAtAngle(int angle) {
-  sensorServo.write(angle);
-  delay(350);
-  return readDistanceCm();
-}
-
-void avoidObstacle() {
-  stopCar();
-  delay(250);
-
-  moveBackward();
+int scan(int angle) {
+  scanner.write(angle);
   delay(400);
-  stopCar();
-  delay(200);
-
-  Serial.println("Obstacle detected. Scanning left and right...");
-
-  int leftDistance = scanAtAngle(SERVO_LEFT);
-  int rightDistance = scanAtAngle(SERVO_RIGHT);
-
-  sensorServo.write(SERVO_CENTER);
-  delay(250);
-
-  Serial.print("Left distance: ");
-  Serial.println(leftDistance);
-  Serial.print("Right distance: ");
-  Serial.println(rightDistance);
-
-  // Do not choose a direction if neither measurement is valid.
-  if (leftDistance < 0 && rightDistance < 0) {
-    Serial.println("No valid readings. Car remains stopped.");
-    stopCar();
-    return;
-  }
-
-  // Use the measured side only when it reports enough clearance.
-  if (leftDistance >= 0 && leftDistance > rightDistance &&
-      leftDistance > OBSTACLE_DISTANCE_CM) {
-    Serial.println("More space on the left. Turning left.");
-    turnLeft();
-    delay(500);
-  } else if (rightDistance >= 0 &&
-             rightDistance > OBSTACLE_DISTANCE_CM) {
-    Serial.println("More space on the right. Turning right.");
-    turnRight();
-    delay(500);
-  } else if (leftDistance > OBSTACLE_DISTANCE_CM) {
-    Serial.println("More space on the left. Turning left.");
-    turnLeft();
-    delay(500);
-  } else {
-    Serial.println("Both directions are blocked or unclear. Staying stopped.");
-  }
-
-  stopCar();
-  delay(150);
+  int d = distanceCm();
+  delay(60);
+  int d2 = distanceCm();
+  return d >= 0 && d2 >= 0 ? min(d, d2) : -1;
 }
 
 void setup() {
-  pinMode(IN1, OUTPUT);
-  pinMode(IN2, OUTPUT);
-  pinMode(IN3, OUTPUT);
-  pinMode(IN4, OUTPUT);
-
-  pinMode(TRIG_PIN, OUTPUT);
-  pinMode(ECHO_PIN, INPUT);
-  digitalWrite(TRIG_PIN, LOW);
-
-  sensorServo.attach(SERVO_PIN);
-  sensorServo.write(SERVO_CENTER);
-
+  pinMode(TRIG, OUTPUT);
+  pinMode(ECHO, INPUT);
+  scanner.attach(SERVO_PIN);
+  scanner.write(CENTER);
   Serial.begin(9600);
-  stopCar();
+  drive(0, 0);
   delay(500);
-
-  Serial.println("Servo-scanning obstacle avoidance car ready.");
 }
 
 void loop() {
-  sensorServo.write(SERVO_CENTER);
-  delay(60);
-
-  int distance = readDistanceCm();
-
-  Serial.print("Front distance: ");
-  Serial.println(distance);
-
-  // Stop if the sensor did not return a valid measurement.
-  if (distance < 0) {
-    stopCar();
+  int front = distanceCm();
+  if (front < 0) {
+    drive(0, 0);
     delay(100);
     return;
   }
-
-  if (distance <= OBSTACLE_DISTANCE_CM) {
-    avoidObstacle();
-  } else {
-    moveForward();
+  if (front > LIMIT_CM) {
+    drive(SPEED, SPEED);
+    delay(50);
+    return;
   }
 
-  delay(50);
+  drive(0, 0);
+  delay(200);
+  drive(-SPEED, -SPEED);
+  delay(300);
+  drive(0, 0);
+  delay(200);
+
+  int left = scan(LEFT);
+  int right = scan(RIGHT);
+  scanner.write(CENTER);
+  delay(400);
+  Serial.print("Left: "); Serial.print(left);
+  Serial.print(" cm, right: "); Serial.println(right);
+
+  if (left > LIMIT_CM && left >= right) {
+    drive(-SPEED, SPEED);
+    delay(450);
+  } else if (right > LIMIT_CM) {
+    drive(SPEED, -SPEED);
+    delay(450);
+  }
+  drive(0, 0);
+  delay(100);
 }
