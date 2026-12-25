@@ -66,4 +66,4 @@ The Arduino sketch uses the C++ Arduino environment and AFMotor to control the s
 
 - `Obstacle_Avoiding_Car.ino` — Arduino control code
 - `images/wiring-diagram.svg` — logical wiring reference
-- `VID-20260526-WA0009.mp4` — original project video
+- `testing.mp4` — existing project video
